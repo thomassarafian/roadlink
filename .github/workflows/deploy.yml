@@ -1,0 +1,46 @@
+# Manual deployment to a cluster: migrate first, then roll out API + worker.
+# Requires a KUBECONFIG secret per GitHub environment (staging / production).
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        options: [staging, production]
+        default: staging
+      image_tag:
+        description: Image tag (git SHA built by CI)
+        required: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      NAMESPACE: ${{ inputs.environment == 'production' && 'roadlink' || 'roadlink-staging' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-kubectl@v4
+      - name: Configure cluster access
+        run: |
+          mkdir -p ~/.kube
+          echo "${{ secrets.KUBECONFIG }}" > ~/.kube/config
+      - name: Install kustomize
+        run: |
+          curl -sL https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.5.0/kustomize_v5.5.0_linux_amd64.tar.gz | sudo tar xz -C /usr/local/bin
+      - name: Pin image tag
+        working-directory: infra/k8s/overlays/${{ inputs.environment }}
+        run: kustomize edit set image roadlink-api=ghcr.io/${{ github.repository_owner }}/roadlink-api:${{ inputs.image_tag }}
+      - name: Run database migrations
+        run: |
+          kubectl -n "$NAMESPACE" delete job roadlink-migrate --ignore-not-found
+          kustomize build infra/k8s/overlays/${{ inputs.environment }} \
+            | yq 'select(.kind == "Job" and .metadata.name == "roadlink-migrate")' \
+            | kubectl apply -f -
+          kubectl -n "$NAMESPACE" wait --for=condition=complete job/roadlink-migrate --timeout=300s
+      - name: Roll out
+        run: |
+          kubectl apply -k infra/k8s/overlays/${{ inputs.environment }}
+          kubectl -n "$NAMESPACE" rollout status deployment/roadlink-api --timeout=300s
+          kubectl -n "$NAMESPACE" rollout status deployment/roadlink-worker --timeout=300s

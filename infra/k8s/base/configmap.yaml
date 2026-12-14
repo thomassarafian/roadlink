@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: roadlink-config
+data:
+  RAILS_ENV: production
+  RAILS_LOG_LEVEL: info
+  RAILS_MAX_THREADS: "5"
+  WEB_CONCURRENCY: "2"
+  SKIP_DB_PREPARE: "true"
+  COMMON_API_URL: https://common-api.group.internal
+  CORS_ORIGINS: https://www.roadlink.dev
+---
+# Secrets are NOT stored in git. Create them out of band, e.g.:
+#   kubectl -n roadlink create secret generic roadlink-secrets \
+#     --from-literal=DATABASE_URL=... --from-literal=REDIS_URL=... \
+#     --from-literal=SECRET_KEY_BASE=... --from-literal=COMMON_API_TOKEN=...
+# or with External Secrets Operator / Sealed Secrets in a real cluster.

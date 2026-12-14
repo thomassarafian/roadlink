@@ -1,0 +1,25 @@
+fr:
+  errors:
+    not_found: "Ressource introuvable"
+    unauthorized: "Authentification requise"
+    forbidden: "Vous n'êtes pas autorisé à effectuer cette action"
+    parameter_missing: "Un paramètre obligatoire est manquant"
+    validation_failed: "La validation a échoué"
+    invalid_credentials: "Email ou mot de passe invalide"
+    invalid_date: "Date invalide"
+    trip_not_bookable: "Ce trajet n'est plus réservable"
+    invalid_passenger_count: "Une réservation compte entre 1 et 6 passagers"
+    duplicate_seats: "Chaque passager doit avoir un siège différent"
+    unknown_seats: "Certains sièges n'existent pas dans ce bus"
+    seats_unavailable: "Certains sièges viennent d'être pris, merci d'en choisir d'autres"
+    invalid_booking: "La réservation est invalide"
+    booking_not_pending: "Cette réservation n'est pas en attente de paiement"
+    booking_expired: "La réservation temporaire de vos sièges a expiré"
+    booking_not_cancellable: "Cette réservation ne peut pas être annulée"
+    payment_declined: "Votre paiement a été refusé"
+    inventory_unavailable: "Notre partenaire est momentanément indisponible. Vous n'avez pas été débité."
+  activerecord:
+    errors:
+      messages:
+        after_departure: "doit être postérieure au départ"
+        same_as_origin: "doit être différente de l'origine"

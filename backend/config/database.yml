@@ -1,0 +1,19 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  host: <%= ENV.fetch("DATABASE_HOST", "localhost") %>
+  username: <%= ENV.fetch("DATABASE_USER", "roadlink") %>
+  password: <%= ENV.fetch("DATABASE_PASSWORD", "roadlink") %>
+
+development:
+  <<: *default
+  database: roadlink_development
+
+test:
+  <<: *default
+  database: roadlink_test
+
+production:
+  <<: *default
+  url: <%= ENV["DATABASE_URL"] %>

@@ -1,0 +1,50 @@
+# Local cluster (kind / minikube / k3d) with in-cluster PostgreSQL and Redis.
+#   kind create cluster && kubectl apply -k infra/k8s/overlays/local
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: roadlink
+resources:
+  - ../../base
+  - postgres.yaml
+  - redis.yaml
+secretGenerator:
+  - name: roadlink-secrets
+    options: { disableNameSuffixHash: true }
+    literals:
+      - DATABASE_URL=postgres://roadlink:roadlink@postgres:5432/roadlink_production
+      - REDIS_URL=redis://redis:6379/0
+      - SECRET_KEY_BASE=local-cluster-only-0123456789abcdef0123456789abcdef0123456789
+      - COMMON_API_TOKEN=dev-token
+images:
+  - name: roadlink-api
+    newName: roadlink-api
+    newTag: local
+patches:
+  - target: { kind: Deployment, name: roadlink-api }
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+  - target: { kind: HorizontalPodAutoscaler, name: roadlink-api }
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 1
+  - target: { kind: Ingress, name: roadlink-api }
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: api.roadlink.localhost
+      - op: remove
+        path: /spec/tls
+  - target: { kind: ConfigMap, name: roadlink-config }
+    patch: |-
+      - op: add
+        path: /data/RAILS_FORCE_SSL
+        value: "false"
+  # The local overlay has no ingress-nginx namespace: allow port-forwarding.
+  - target: { kind: NetworkPolicy, name: roadlink-api-ingress }
+    patch: |-
+      - op: replace
+        path: /spec/ingress/0/from
+        value: [{ podSelector: {} }]

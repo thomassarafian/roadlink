@@ -1,0 +1,35 @@
+# Safety net for unpaid bookings whose scheduled Sidekiq expiry was lost.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: roadlink-expire-bookings
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 240
+      template:
+        spec:
+          restartPolicy: Never
+          serviceAccountName: roadlink-api
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: expire
+              image: roadlink-api
+              command: ["./bin/rails", "bookings:expire_stale"]
+              envFrom:
+                - configMapRef: { name: roadlink-config }
+                - secretRef: { name: roadlink-secrets }
+              resources:
+                requests: { cpu: 50m, memory: 256Mi }
+                limits: { memory: 512Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities: { drop: ["ALL"] }

@@ -1,0 +1,52 @@
+# Local stack: PostgreSQL, Redis, Rails API and Sidekiq worker.
+#   docker compose up --build
+#   docker compose exec api bin/rails db:seed
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: roadlink
+      POSTGRES_PASSWORD: roadlink
+      POSTGRES_DB: roadlink_production
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U roadlink"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  api: &app
+    build: ./backend
+    image: roadlink-api:local
+    environment: &env
+      RAILS_ENV: production
+      DATABASE_URL: postgres://roadlink:roadlink@postgres:5432/roadlink_production
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY_BASE: local-dev-only-not-a-secret-0123456789abcdef0123456789abcdef
+      RAILS_LOG_LEVEL: info
+      CORS_ORIGINS: http://localhost:8081,http://localhost:19006
+      RAILS_FORCE_SSL: "false"
+    ports: ["3000:3000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  worker:
+    <<: *app
+    command: ["bundle", "exec", "sidekiq", "-q", "default", "-q", "low"]
+    ports: []
+    environment:
+      <<: *env
+      SKIP_DB_PREPARE: "true"
+
+volumes:
+  pgdata:

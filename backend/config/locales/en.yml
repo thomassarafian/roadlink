@@ -1,0 +1,25 @@
+en:
+  errors:
+    not_found: "Resource not found"
+    unauthorized: "Authentication required"
+    forbidden: "You are not allowed to perform this action"
+    parameter_missing: "A required parameter is missing"
+    validation_failed: "Validation failed"
+    invalid_credentials: "Invalid email or password"
+    invalid_date: "Invalid date"
+    trip_not_bookable: "This trip can no longer be booked"
+    invalid_passenger_count: "A booking must have between 1 and 6 passengers"
+    duplicate_seats: "Each passenger needs a different seat"
+    unknown_seats: "Some seats do not exist on this bus"
+    seats_unavailable: "Some seats were just taken, please choose others"
+    invalid_booking: "The booking is invalid"
+    booking_not_pending: "This booking is not awaiting payment"
+    booking_expired: "Your seat hold has expired"
+    booking_not_cancellable: "This booking cannot be cancelled"
+    payment_declined: "Your payment was declined"
+    inventory_unavailable: "Our partner is temporarily unavailable. You have not been charged."
+  activerecord:
+    errors:
+      messages:
+        after_departure: "must be after departure"
+        same_as_origin: "must differ from origin"

@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: roadlink-worker
+  labels: &labels
+    app.kubernetes.io/name: roadlink-worker
+    app.kubernetes.io/component: worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels: *labels
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      serviceAccountName: roadlink-api
+      # Sidekiq stops fetching jobs on TERM and gets 25s to finish in-flight ones.
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: sidekiq
+          image: roadlink-api
+          command: ["bundle", "exec", "sidekiq", "-q", "default,2", "-q", "low,1", "-t", "25"]
+          envFrom:
+            - configMapRef: { name: roadlink-config }
+            - secretRef: { name: roadlink-secrets }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 512Mi }
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "pgrep -f sidekiq > /dev/null"]
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - { name: tmp, mountPath: /rails/tmp }
+      volumes:
+        - { name: tmp, emptyDir: {} }

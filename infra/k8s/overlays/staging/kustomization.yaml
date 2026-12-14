@@ -1,0 +1,44 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: roadlink-staging
+resources:
+  - ../../base
+images:
+  - name: roadlink-api
+    newName: ghcr.io/your-github-user/roadlink-api
+    newTag: main # replaced by CI: kustomize edit set image roadlink-api=...:<sha>
+patches:
+  - target: { kind: Namespace, name: roadlink }
+    patch: |-
+      - op: replace
+        path: /metadata/name
+        value: roadlink-staging
+  - target: { kind: Deployment, name: roadlink-api }
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+  - target: { kind: HorizontalPodAutoscaler, name: roadlink-api }
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 1
+      - op: replace
+        path: /spec/maxReplicas
+        value: 3
+  - target: { kind: Ingress, name: roadlink-api }
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: staging-api.roadlink.dev
+      - op: replace
+        path: /spec/tls/0/hosts/0
+        value: staging-api.roadlink.dev
+  - target: { kind: ConfigMap, name: roadlink-config }
+    patch: |-
+      - op: replace
+        path: /data/RAILS_LOG_LEVEL
+        value: debug
+      - op: replace
+        path: /data/COMMON_API_URL
+        value: https://common-api.staging.group.internal
