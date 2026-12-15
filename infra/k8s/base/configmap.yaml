@@ -10,6 +10,7 @@ data:
   SKIP_DB_PREPARE: "true"
   COMMON_API_URL: https://common-api.group.internal
   CORS_ORIGINS: https://www.roadlink.dev
+  ALLOWED_HOSTS: api.roadlink.dev
 ---
 # Secrets are NOT stored in git. Create them out of band, e.g.:
 #   kubectl -n roadlink create secret generic roadlink-secrets \

@@ -18,13 +18,20 @@ class ApplicationController < ActionController::API
   def authenticate!
     token = request.authorization.to_s.delete_prefix("Bearer ").presence
     payload = AuthToken.decode(token.to_s)
-    @current_user = User.find(payload.fetch("sub"))
+    user = User.find(payload.fetch("sub"))
+    raise AuthToken::Invalid, "revoked" unless payload["ver"] == user.token_version
+
+    @current_user = user
   rescue AuthToken::Invalid, ActiveRecord::RecordNotFound
     render_error(:unauthorized, status: :unauthorized)
   end
 
   def require_admin!
     render_error(:forbidden, status: :forbidden) unless current_user&.admin?
+  end
+
+  def render_rate_limited
+    render_error(:rate_limited, status: :too_many_requests)
   end
 
   # Every error shares one envelope so the web and mobile clients handle them uniformly.

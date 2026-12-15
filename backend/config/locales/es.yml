@@ -6,6 +6,7 @@ es:
     parameter_missing: "Falta un parámetro obligatorio"
     validation_failed: "La validación ha fallado"
     invalid_credentials: "Correo o contraseña no válidos"
+    rate_limited: "Demasiados intentos, inténtelo de nuevo en unos minutos"
     invalid_date: "Fecha no válida"
     trip_not_bookable: "Este viaje ya no se puede reservar"
     invalid_passenger_count: "Una reserva debe tener entre 1 y 6 pasajeros"

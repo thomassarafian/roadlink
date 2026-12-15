@@ -6,6 +6,7 @@ en:
     parameter_missing: "A required parameter is missing"
     validation_failed: "Validation failed"
     invalid_credentials: "Invalid email or password"
+    rate_limited: "Too many attempts, please try again in a few minutes"
     invalid_date: "Invalid date"
     trip_not_bookable: "This trip can no longer be booked"
     invalid_passenger_count: "A booking must have between 1 and 6 passengers"

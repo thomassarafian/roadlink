@@ -6,6 +6,7 @@ fr:
     parameter_missing: "Un paramètre obligatoire est manquant"
     validation_failed: "La validation a échoué"
     invalid_credentials: "Email ou mot de passe invalide"
+    rate_limited: "Trop de tentatives, réessayez dans quelques minutes"
     invalid_date: "Date invalide"
     trip_not_bookable: "Ce trajet n'est plus réservable"
     invalid_passenger_count: "Une réservation compte entre 1 et 6 passagers"

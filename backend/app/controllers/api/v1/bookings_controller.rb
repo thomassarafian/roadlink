@@ -2,6 +2,11 @@ module Api
   module V1
     class BookingsController < ApplicationController
       before_action :authenticate!
+      # Seat hoarding (holds are free) and card testing.
+      rate_limit to: 10, within: 1.minute, only: :create, name: "create_booking",
+                 by: -> { current_user.id }, with: :render_rate_limited
+      rate_limit to: 10, within: 1.minute, only: :confirm, name: "confirm_booking",
+                 by: -> { current_user.id }, with: :render_rate_limited
       before_action :load_booking, only: %i[show confirm cancel]
 
       def index
@@ -21,14 +26,14 @@ module Api
         trip = Trip.find(params.require(:trip_id))
         booking = Bookings::Create.call(
           user: current_user, trip:,
-          passengers: params.require(:passengers).map { |p| p.permit(:full_name, :seat_number) },
+          passengers: params.expect(passengers: [ %i[full_name seat_number] ]),
           idempotency_key: request.headers["Idempotency-Key"]
         )
         render json: BookingSerializer.new(booking).as_json, status: :created
       end
 
       def confirm
-        booking = Bookings::Confirm.call(booking: @booking, payment_token: params.require(:payment_token))
+        booking = Bookings::Confirm.call(booking: @booking, payment_token: params.expect(:payment_token))
         render json: BookingSerializer.new(booking).as_json
       end
 

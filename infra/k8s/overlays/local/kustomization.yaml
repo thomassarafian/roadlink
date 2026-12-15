@@ -42,6 +42,9 @@ patches:
       - op: add
         path: /data/RAILS_FORCE_SSL
         value: "false"
+      - op: replace
+        path: /data/ALLOWED_HOSTS
+        value: api.roadlink.localhost,localhost
   # The local overlay has no ingress-nginx namespace: allow port-forwarding.
   - target: { kind: NetworkPolicy, name: roadlink-api-ingress }
     patch: |-

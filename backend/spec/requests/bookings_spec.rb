@@ -40,6 +40,16 @@ RSpec.describe "Bookings API" do
     expect(response).to have_http_status(:payment_required)
   end
 
+  it "limits how fast one user can hold seats" do
+    11.times { post "/api/v1/bookings", params: payload, headers:, as: :json }
+    expect(response).to have_http_status(:too_many_requests)
+  end
+
+  it "answers 400 to malformed passengers" do
+    post "/api/v1/bookings", params: { trip_id: trip.id, passengers: [ "x" ] }, headers:, as: :json
+    expect(response).to have_http_status(:bad_request)
+  end
+
   it "does not expose other users' bookings" do
     other = Bookings::Create.call(user: create(:user), trip:, passengers: [ { full_name: "A", seat_number: "2A" } ])
     get "/api/v1/bookings/#{other.reference}", headers: auth_headers(user)

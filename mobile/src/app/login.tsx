@@ -12,7 +12,7 @@ export default function LoginScreen() {
   const { login, signup } = useAuth();
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('demo@roadlink.dev');
+  const [email, setEmail] = useState(__DEV__ ? 'demo@roadlink.dev' : '');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<unknown>(null);
   const [loading, setLoading] = useState(false);

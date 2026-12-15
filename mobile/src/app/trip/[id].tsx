@@ -15,7 +15,8 @@ import { formatDate } from '../../utils/format';
 
 export default function TripScreen() {
   const { id, passengers: passengersParam } = useLocalSearchParams<{ id: string; passengers?: string }>();
-  const passengerCount = Number(passengersParam ?? 1);
+  // Comes from the URL, so possibly from a deep link: never trust it as an array size.
+  const passengerCount = Math.min(6, Math.max(1, Math.trunc(Number(passengersParam)) || 1));
   const { user } = useAuth();
   const trip = useTrip(Number(id));
   const createBooking = useCreateBooking();
