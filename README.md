@@ -1,6 +1,6 @@
 # Roadlink — multi-market bus booking platform
 
-[![CI](https://github.com/your-github-user/roadlink/actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+[![CI](https://github.com/thomassarafian/roadlink/actions/workflows/ci.yml/badge.svg)](https://github.com/thomassarafian/roadlink/actions/workflows/ci.yml)
 
 Roadlink is a full-stack portfolio project: an online bus ticket booking platform
 operating in several European markets. It covers the full lifecycle of a production

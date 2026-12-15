@@ -20,5 +20,5 @@ resources:
   - networkpolicy.yaml
 images:
   - name: roadlink-api
-    newName: ghcr.io/your-github-user/roadlink-api
+    newName: ghcr.io/thomassarafian/roadlink-api
     newTag: latest
