@@ -2,6 +2,11 @@ import { currentLanguage } from '../i18n';
 
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000';
 
+// Passwords and tokens must never travel in clear text outside of development.
+if (!__DEV__ && !API_URL.startsWith('https://')) {
+  throw new Error('EXPO_PUBLIC_API_URL must use https:// in release builds');
+}
+
 /** Error envelope returned by the Rails API: { error: { code, message, details, request_id } } */
 export class ApiError extends Error {
   constructor(

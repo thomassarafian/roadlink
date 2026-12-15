@@ -11,4 +11,5 @@ bin/rails bookings:expire_stale   # what the Kubernetes CronJob runs
 
 Environment variables: `DATABASE_URL` (or `DATABASE_HOST/USER/PASSWORD`), `REDIS_URL`,
 `SECRET_KEY_BASE`, `JWT_SECRET` (optional), `COMMON_API_URL`, `COMMON_API_TOKEN`,
-`CORS_ORIGINS`, `RAILS_FORCE_SSL`, `SKIP_DB_PREPARE`.
+`CORS_ORIGINS`, `ALLOWED_HOSTS` (accepted Host headers, all if empty),
+`SEED_DEMO_USERS` (creates the public demo accounts outside dev/test), `RAILS_FORCE_SSL`, `SKIP_DB_PREPARE`.

@@ -5,7 +5,7 @@ resources:
   - ../../base
 images:
   - name: roadlink-api
-    newName: ghcr.io/your-github-user/roadlink-api
+    newName: ghcr.io/thomassarafian/roadlink-api
     newTag: main # replaced by CI: kustomize edit set image roadlink-api=...:<sha>
 patches:
   - target: { kind: Namespace, name: roadlink }
@@ -42,3 +42,6 @@ patches:
       - op: replace
         path: /data/COMMON_API_URL
         value: https://common-api.staging.group.internal
+      - op: replace
+        path: /data/ALLOWED_HOSTS
+        value: staging-api.roadlink.dev

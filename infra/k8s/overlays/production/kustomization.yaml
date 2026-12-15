@@ -5,7 +5,7 @@ resources:
   - ../../base
 images:
   - name: roadlink-api
-    newName: ghcr.io/your-github-user/roadlink-api
+    newName: ghcr.io/thomassarafian/roadlink-api
     newTag: v1.0.0 # replaced by CI on release tags
 patches:
   - target: { kind: Deployment, name: roadlink-api }

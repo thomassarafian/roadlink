@@ -1,8 +1,10 @@
+import { useQueryClient } from '@tanstack/react-query';
 import * as SecureStore from 'expo-secure-store';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { setAuthToken } from '../api/client';
 import { api } from '../api/endpoints';
+import { queryKeys } from '../api/hooks';
 import type { User } from '../api/types';
 
 const TOKEN_KEY = 'roadlink.token';
@@ -20,6 +22,7 @@ const AuthContext = createContext<AuthState | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
+  const queryClient = useQueryClient();
 
   // Restore the session from the device keychain / keystore.
   useEffect(() => {
@@ -40,7 +43,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const persist = useCallback(async (token: string, nextUser: User) => {
-    await SecureStore.setItemAsync(TOKEN_KEY, token);
+    // Readable only while the device is unlocked, and never restored on another device.
+    await SecureStore.setItemAsync(TOKEN_KEY, token, {
+      keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+    });
     setAuthToken(token);
     setUser(nextUser);
   }, []);
@@ -58,12 +64,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await persist(session.token, session.user);
       },
       logout: async () => {
-        await SecureStore.deleteItemAsync(TOKEN_KEY);
+        // Revoke the token server-side; being offline must not prevent a local logout.
+        api.logout().catch(() => undefined);
         setAuthToken(null);
         setUser(null);
+        // The next person using this device must not see cached bookings.
+        queryClient.removeQueries({ queryKey: queryKeys.bookings });
+        await SecureStore.deleteItemAsync(TOKEN_KEY);
       },
     }),
-    [user, ready, persist],
+    [user, ready, persist, queryClient],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

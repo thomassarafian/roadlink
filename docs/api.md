@@ -9,7 +9,8 @@ localized via `Accept-Language` (en, fr, de, es).
 | GET | `/healthz` | – | Liveness probe |
 | GET | `/readyz` | – | Readiness probe (PostgreSQL + Redis) |
 | POST | `/api/v1/auth/signup` | – | `{ user: { email, password, full_name, locale } }` → `{ token, user }` |
-| POST | `/api/v1/auth/login` | – | `{ email, password }` → `{ token, user }` (rate limited) |
+| POST | `/api/v1/auth/login` | – | `{ email, password }` → `{ token, user }` (rate limited per IP and per account) |
+| POST | `/api/v1/auth/logout` | ✔ | Revokes **all** the user's tokens, on every device → 204 |
 | GET | `/api/v1/me` | ✔ | Current user |
 | GET | `/api/v1/stations?q=lyon` | – | Station autocomplete |
 | GET | `/api/v1/trips/search?origin=PARBER&destination=LYSPD&date=2027-01-15&passengers=2&sort=price` | – | Trips for a day (`sort`: departure, price, duration) |

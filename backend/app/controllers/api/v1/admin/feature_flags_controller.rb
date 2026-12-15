@@ -13,7 +13,7 @@ module Api
 
         def update
           flag = FeatureFlag.find_by!(key: params[:id])
-          if flag.update(params.require(:feature_flag).permit(:enabled, :rollout_percentage, allowed_markets: []))
+          if flag.update(params.expect(feature_flag: [ :enabled, :rollout_percentage, allowed_markets: [] ]))
             Rails.logger.info(event: "feature_flag_updated", key: flag.key, by: current_user.id, changes: flag.saved_changes.except("updated_at"))
             render json: serialize(flag)
           else

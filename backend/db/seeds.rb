@@ -52,8 +52,11 @@ ActiveRecord::Base.transaction do
     end
   end
 
-  User.find_or_create_by!(email: "demo@roadlink.dev") { |u| u.assign_attributes(full_name: "Demo Traveller", password: "password123") }
-  User.find_or_create_by!(email: "admin@roadlink.dev") { |u| u.assign_attributes(full_name: "Ops Admin", password: "password123", role: "admin") }
+  # These accounts have a public password: never create them on a real deployment.
+  if Rails.env.local? || ENV["SEED_DEMO_USERS"] == "true"
+    User.find_or_create_by!(email: "demo@roadlink.dev") { |u| u.assign_attributes(full_name: "Demo Traveller", password: "password123") }
+    User.find_or_create_by!(email: "admin@roadlink.dev") { |u| u.assign_attributes(full_name: "Ops Admin", password: "password123", role: "admin") }
+  end
 end
 
 puts "Seeded #{Station.count} stations, #{Trip.count} trips, #{User.count} users"
