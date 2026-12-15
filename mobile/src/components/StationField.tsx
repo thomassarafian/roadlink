@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useStations } from '../api/hooks';
 import type { Station } from '../api/types';
@@ -46,13 +46,11 @@ export function StationField({
         }}
       />
       {open && data.length > 0 ? (
-        <FlatList
-          style={styles.list}
-          keyboardShouldPersistTaps="handled"
-          data={data}
-          keyExtractor={(s) => s.code}
-          renderItem={({ item }) => (
+        // At most 20 results: no need for a FlatList, which can't be nested in the screen's ScrollView.
+        <ScrollView style={styles.list} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
+          {data.map((item) => (
             <Pressable
+              key={item.code}
               style={styles.option}
               onPress={() => {
                 onSelect(item);
@@ -64,8 +62,8 @@ export function StationField({
                 {item.city} · {item.country_code}
               </Text>
             </Pressable>
-          )}
-        />
+          ))}
+        </ScrollView>
       ) : null}
     </View>
   );
