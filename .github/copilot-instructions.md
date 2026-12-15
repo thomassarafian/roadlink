@@ -12,8 +12,14 @@ so that generated code fits the codebase instead of fighting it.
 ## Backend rules
 - Business logic lives in `app/services` as small objects with a `.call` entry point.
   Controllers only parse params, call one service and render a serializer.
-- Raise `Bookings::Error.new(:code, status:, details:)` for domain errors; never render
-  ad-hoc error JSON. Add the message to **every** file in `config/locales/`.
+- Errors always use the shared envelope `{ error: { code, message, details, request_id } }`;
+  never build error JSON by hand. Add each new code to **every** file in `config/locales/`.
+  - In booking services (`app/services/bookings`), raise
+    `Bookings::Error.new(:code, status:, details:)`.
+  - In controllers, call `render_error(:code, status:)` (see `ApplicationController`).
+    Never raise `Bookings::Error` for non-booking errors (auth, admin, health…).
+- Read params with Rails 8 `params.expect(...)`, not `params.require(...).permit(...)`:
+  malformed input must answer 400, not 500.
 - Anything touching seat inventory goes through `Inventory::Gateway`. Never call the
   Common API client from a controller or a model.
 - Concurrency: PostgreSQL constraints are the source of truth; Redis (seat holds,
