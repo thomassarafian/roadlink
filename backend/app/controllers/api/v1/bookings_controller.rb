@@ -23,7 +23,7 @@ module Api
       # Idempotent thanks to the Idempotency-Key header: mobile clients on a flaky
       # connection can safely retry without creating duplicate bookings.
       def create
-        trip = Trip.find(params.require(:trip_id))
+        trip = Trip.find(params.expect(:trip_id))
         booking = Bookings::Create.call(
           user: current_user, trip:,
           passengers: params.expect(passengers: [ %i[full_name seat_number] ]),
