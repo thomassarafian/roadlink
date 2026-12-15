@@ -3,8 +3,8 @@ module Api
     class TripsController < ApplicationController
       def search
         results = Search::TripSearch.new(
-          origin: params.require(:origin), destination: params.require(:destination),
-          date: params.require(:date), passengers: params.fetch(:passengers, 1), sort: params[:sort]
+          origin: params.expect(:origin), destination: params.expect(:destination),
+          date: params.expect(:date), passengers: params.fetch(:passengers, 1), sort: params[:sort]
         ).call
 
         render json: {

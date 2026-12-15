@@ -12,6 +12,11 @@ RSpec.describe "Trips API" do
 
   before { create(:trip, origin: lyon, destination: paris, departs_at: at(8), arrives_at: at(12)) }
 
+  it "answers 400 when a search parameter is not a plain value" do
+    get "/api/v1/trips/search", params: { origin: { code: "PARBER" }, destination: "LYSPD", date: date.iso8601 }
+    expect(response).to have_http_status(:bad_request)
+  end
+
   it "searches trips for a route and day, sorted by price" do
     get "/api/v1/trips/search", params: { origin: "PARBER", destination: "LYSPD", date: date.iso8601, sort: "price" }
 
